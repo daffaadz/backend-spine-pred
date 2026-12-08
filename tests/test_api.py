@@ -39,8 +39,25 @@ def test_predict_single():
     assert data["prediction"] in ["Normal", "Hernia", "Spondylolisthesis"]
     assert "probabilities" in data
     assert "clinical_flags" in data
+    assert isinstance(data.get("history_id"), int)
+    assert isinstance(data.get("created_at"), str)
     print(f"\n[PASS] Single predict completed in {latency_ms:.2f}ms")
     print("Result:", data)
+
+    # Verify saved in SQLite history, then clean up test row
+    history_resp = client.get("/api/predict/history")
+    assert history_resp.status_code == 200
+    history_data = history_resp.json()
+    assert any(item["id"] == data["history_id"] for item in history_data["items"])
+
+    del_resp = client.delete(f"/api/predict/history/{data['history_id']}")
+    assert del_resp.status_code == 200
+    print("[PASS] Prediction history save/list/delete verified")
+
+    # Verify save=false does not create a history row
+    unsaved_resp = client.post("/api/predict?save=false", json=payload)
+    assert unsaved_resp.status_code == 200
+    assert unsaved_resp.json().get("history_id") is None
 
 def test_predict_batch():
     csv_content = """pelvic_incidence,pelvic_tilt,lumbar_lordosis_angle,sacral_slope,pelvic_radius,degree_spondylolisthesis

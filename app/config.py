@@ -4,9 +4,10 @@ from typing import Dict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Model paths
+# Model and SQLite database paths
 MODEL_PATH = Path(os.getenv("MODEL_PATH", BASE_DIR / "models" / "spine_health_svm_adasyn.model"))
 FALLBACK_MODEL_PATH = BASE_DIR / "models" / "model_spine.pkl"
+DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "data" / "predictions.db"))
 
 MOCK_MODEL = os.getenv("MOCK_MODEL", "false").lower() in ("true", "1", "yes")
 MAX_UPLOAD_SIZE_BYTES = int(os.getenv("MAX_UPLOAD_SIZE_MB", "20")) * 1024 * 1024

@@ -35,6 +35,12 @@ htmlcov/
 .env
 .env.local
 
+# Local SQLite database
+data/
+*.db
+*.db-wal
+*.db-shm
+
 # OS generated
 .DS_Store
 Thumbs.db

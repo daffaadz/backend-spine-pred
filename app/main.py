@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import CORS_ORIGINS
 from app.schemas import HealthResponse
 from app.services.ml_service import ml_service
+from app.services.history_service import history_service
 from app.routers import predict, xray
 
 logging.basicConfig(
@@ -17,17 +18,19 @@ logger = logging.getLogger("spine_health.main")
 # Load at import time too: serverless runtimes (e.g. Vercel) may not run lifespan events.
 try:
     ml_service.load_model()
+    history_service.init_db()
 except Exception as e:
-    logger.error(f"Import-time model load failed: {e}")
+    logger.error(f"Import-time initialization failed: {e}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Load ML model into memory once
+    # Startup: Load ML model into memory once and ensure SQLite schema exists
     logger.info("Initializing Spine Health Analyzer API...")
     try:
         ml_service.load_model()
+        history_service.init_db()
     except Exception as e:
-        logger.error(f"Startup model load failed: {e}")
+        logger.error(f"Startup initialization failed: {e}")
     yield
     # Shutdown
     logger.info("Shutting down Spine Health Analyzer API...")

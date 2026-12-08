@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 class HealthResponse(BaseModel):
@@ -24,6 +24,28 @@ class PredictResponse(BaseModel):
     prediction: str
     probabilities: Dict[str, float]
     clinical_flags: Dict[str, str]
+    history_id: Optional[int] = None
+    created_at: Optional[str] = None
+
+
+class PredictionHistoryItem(BaseModel):
+    id: int
+    source: str
+    pelvic_incidence: float
+    pelvic_tilt: float
+    lumbar_lordosis_angle: float
+    sacral_slope: float
+    pelvic_radius: float
+    degree_spondylolisthesis: float
+    prediction: str
+    probabilities: Dict[str, float]
+    clinical_flags: Dict[str, str]
+    created_at: str
+
+
+class PredictionHistoryResponse(BaseModel):
+    total: int
+    items: List[PredictionHistoryItem]
 
 class BatchItemResult(BaseModel):
     row_index: int
