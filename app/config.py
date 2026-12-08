@@ -11,6 +11,14 @@ FALLBACK_MODEL_PATH = BASE_DIR / "models" / "model_spine.pkl"
 MOCK_MODEL = os.getenv("MOCK_MODEL", "false").lower() in ("true", "1", "yes")
 MAX_UPLOAD_SIZE_BYTES = int(os.getenv("MAX_UPLOAD_SIZE_MB", "20")) * 1024 * 1024
 
+# Comma-separated CORS origins, or "*" to allow all origins
+_raw_cors_origins = os.getenv("CORS_ORIGINS", "*").strip()
+CORS_ORIGINS = (
+    ["*"]
+    if _raw_cors_origins == "*"
+    else [origin.strip() for origin in _raw_cors_origins.split(",") if origin.strip()]
+)
+
 # Strict feature order required by model and contracts
 FEATURE_NAMES = [
     "pelvic_incidence",

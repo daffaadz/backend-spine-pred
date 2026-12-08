@@ -32,7 +32,9 @@ class MLService:
         return cls._instance
 
     def load_model(self) -> None:
-        """Load the pre-trained model artifact into memory."""
+        """Load the pre-trained model artifact into memory (idempotent)."""
+        if self.is_loaded:
+            return
         target_path = MODEL_PATH if MODEL_PATH.exists() else FALLBACK_MODEL_PATH
 
         if not target_path.exists():

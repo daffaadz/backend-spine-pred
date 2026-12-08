@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import CORS_ORIGINS
 from app.schemas import HealthResponse
 from app.services.ml_service import ml_service
 from app.routers import predict, xray
@@ -12,6 +13,12 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("spine_health.main")
+
+# Load at import time too: serverless runtimes (e.g. Vercel) may not run lifespan events.
+try:
+    ml_service.load_model()
+except Exception as e:
+    logger.error(f"Import-time model load failed: {e}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,16 +39,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration allowing local Vite frontend and general development origins
+# CORS configuration: wildcard origins must disable allow_credentials per Fetch/CORS spec
+allow_all_origins = "*" in CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "*",
-    ],
-    allow_credentials=True,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=not allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
